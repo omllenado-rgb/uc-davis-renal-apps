@@ -7,7 +7,7 @@ redirects = []
 [functions."*"]
 
 [build]
-publish = "/private/tmp/ucd-renal-suite"
+publish = "/Users/oliverllenado/uc-davis-renal-apps"
 publishOrigin = "default"
 
 [build.environment]
