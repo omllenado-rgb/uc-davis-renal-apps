@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TBW Validation Data Form</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: linear-gradient(135deg, #022851, #13639e); min-height: 100vh; padding: 14px; }
+  .wrap { max-width: 720px; margin: 0 auto; background: white; border-radius: 18px; padding: 20px 16px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .logo { background: #022851; color: #fff; padding: 6px 18px; display: inline-block; font-weight: 700; font-size: 11px; letter-spacing: 1px; border-radius: 6px; }
+  h1 { font-size: 22px; color: #022851; margin: 12px 0 2px; }
+  .sub { font-size: 14px; color: #13639e; margin-bottom: 10px; font-weight: 600; }
+  .phi { background: #fff4e0; border: 1.5px solid #e0a800; color: #6b4d00; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; line-height: 1.45; margin: 10px 0 4px; font-weight: 600; }
+  .instr { font-size: 12.5px; color: #444c56; line-height: 1.5; margin: 8px 0; }
+  .row { background: #f6f8fb; border: 1.5px solid #dbe2ea; border-radius: 14px; padding: 11px 12px; margin: 10px 0; }
+  .row .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .row .badge { font-size: 11px; font-weight: 700; letter-spacing: .6px; background: #022851; color: #fff; padding: 3px 10px; border-radius: 20px; }
+  .rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 600; color: #333d49; margin: 0 0 3px 2px; }
+  input[type="number"], input[type="text"], select { width: 100%; padding: 10px 11px; border: 1.8px solid #c8d0da; border-radius: 10px; font-size: 16px; font-weight: 600; color: #173a5c; background: #fff; }
+  input:focus, select:focus { outline: none; border-color: #00b2e3; box-shadow: 0 0 0 3px rgba(0,178,227,.15); }
+  .sexbtns { display: flex; gap: 7px; }
+  .sexbtns button { flex: 1; padding: 9px 0; border-radius: 10px; border: 1.8px solid #c8d0da; background: #fff; font-size: 14px; font-weight: 700; color: #55606c; }
+  .sexbtns button.on { background: #022851; color: #fff; border-color: #022851; }
+  .verdict { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 2px; }
+  .vtab { flex: 1; border-radius: 10px; padding: 7px 9px; font-size: 12px; font-weight: 700; text-align: center; }
+  .v-pass { background: #e6f7ec; color: #14713c; border: 1.5px solid #86d1a4; }
+  .v-flag { background: #fdf0e0; color: #8a5a00; border: 1.5px solid #e0a800; }
+  .v-bad { background: #fdeaea; color: #a11c1c; border: 1.5px solid #e08181; }
+  .rowbtns { display: flex; gap: 8px; margin-top: 9px; }
+  .rowbtns button { flex: 1; padding: 8px 0; border-radius: 9px; border: 1.5px solid #c8d0da; background: #fff; font-size: 12.5px; font-weight: 700; color: #13639e; }
+  .rowbtns button.del { color: #a11c1c; border-color: #e0b6b6; }
+  .btnrow { display: flex; gap: 9px; margin-top: 14px; }
+  .btnrow button, .btnrow a { flex: 1; text-align: center; padding: 13px 0; border-radius: 12px; border: none; background: linear-gradient(135deg, #022851, #13639e); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btnrow .ghost { background: #fff; color: #13639e; border: 2px solid #c8d0da; }
+  textarea { width: 100%; min-height: 110px; margin-top: 12px; border: 1.8px solid #c8d0da; border-radius: 12px; padding: 10px; font: 11.5px ui-monospace, monospace; color: #173a5c; display: none; }
+  .foot { margin-top: 14px; font-size: 10.5px; color: #7a828c; line-height: 1.5; border-top: 1.5px solid #e5e9ee; padding-top: 8px; text-align: center; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .wrap { box-shadow: none; max-width: none; border-radius: 0; padding: 10px; }
+    .noprint { display: none !important; }
+    .sheetbar { display: block; font-size: 12px; }
+    .vtab, .phi { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    input, select { border: none; border-bottom: 1.2pt solid #555; border-radius: 0; min-height: 20px; }
+    .rgrid { grid-template-columns: 1fr 1fr 1fr; }
+    .row { page-break-inside: avoid; }
+    button { display: none !important; }
+    a { display: none !important; }
+  }
+  .sheetbar { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">UC DAVIS HEALTH &bull; ACUTE RENAL SERVICES</div>
+  <h1>TBW Validation Data Form</h1>
+  <div class="sub">Watson formula verification &mdash; real patient cases, de-identified</div>
+  <div class="sheetbar">UC Davis Health &bull; Acute Renal Services &mdash; TBW Validation Data Form (Watson, corr. coeff. 0.09516) &mdash; rev. 2026-12-04</div>
+
+  <div class="phi noprint">PHI RULE: do not enter names, MRNs, dates of birth, or room numbers. Use a de-identified test number (e.g. T-01). Data stays in this browser only &mdash; export and clear when the review is complete.</div>
+
+  <div class="instr">
+    <b>How to score a case:</b> enter the case data, then enter the TBW shown by <b>our calculator</b> and the TBW from an <b>independent Watson calculator</b> (Medscape or similar). The form computes the difference and marks the row.
+    <b>PASS</b> = calculators agree within 0.05 L and TBW is 45&ndash;65% of weight. <b>FLAG</b> = outside that plausibility band (young/lean cases can sit outside &mdash; document and route to Dr. Chin). <b>MISMATCH</b> = the two calculators disagree by more than 0.05 L &mdash; do not use that value; re-enter both values before the next case.
+  </div>
+
+  <div id="rows" class="rows"></div>
+
+  <div class="btnrow noprint">
+    <button onclick="addRow('#rows', true)">+ Add Case</button>
+    <a href="#" class="ghost" onclick="printForm(); return false;">Print / blank sheet</a>
+  </div>
+  <div class="btnrow noprint">
+    <button onclick="emitCsv(true)">Copy CSV</button>
+    <button class="ghost" onclick="downloadCsv()">Download CSV</button>
+  </div>
+  <textarea id="csvOut" class="noprint" readonly placeholder="CSV appears here after Copy CSV"></textarea>
+
+  <div class="foot">
+    Watson (1980) male: TBW = 2.447 &minus; 0.09516 &times; age + 0.1074 &times; height + 0.3362 &times; weight &bull; female: &minus;2.097 + 0.1069 &times; height + 0.2466 &times; weight.<br>
+    Validation pack ref: Watson-Validation-Pack-2026-12 &bull; Prepared by Oliver Llenado, RN &bull; rev. 2026-12-04 &bull; No PHI is stored or transmitted by this page.
+  </div>
+</div>
+
+<script>
+function nextBadge() {
+  var n = document.querySelectorAll('.rows .row').length + 1;
+  return 'T-' + (n < 10 ? '0' + n : n);
+}
+var ROW_TPL = []
+  + '<div class="head"><span class="badge">__ID__</span><button class="noprint" style="border:none;background:none;color:#a11c1c;font-weight:700;font-size:13px;" onclick="this.closest(\'.row\').remove(); renumber()">Remove</button></div>'
+  + '<div class="rgrid">'
+  + '<div class="field"><label>Test ID (de-identified)</label><input type="text" id="__K__id" value="__ID__" placeholder="T-01"></div>'
+  + '<div class="field"><label>Sex</label><div class="sexbtns"><button type="button" onclick="pickSex(this,\'M\')" class="on">Male</button><button type="button" onclick="pickSex(this,\'F\')">Female</button></div></div>'
+  + '<div class="field"><label>Age (yr)</label><input type="number" inputmode="decimal" step="1" min="18" max="120" id="__K__age" placeholder="52"></div>'
+  + '<div class="field"><label>Height (cm, decimals ok)</label><input type="number" inputmode="decimal" step="0.1" id="__K__h" placeholder="183.9"></div>'
+  + '<div class="field"><label>Weight (kg)</label><input type="number" inputmode="decimal" step="0.1" id="__K__w" placeholder="82.5"></div>'
+  + '<div class="field"><label>Our calculator TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__ours" placeholder="44.99"></div>'
+  + '<div class="field"><label>Comparator TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__comp" placeholder="Medscape value"></div>'
+  + '<div class="verdict" id="__K__verdict" data-verdict=""></div>'
+  + '</div>';
+var K = 0;
+function pickSex(btn, s) {
+  btn.parentElement.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  btn.closest('.row').dataset.sex = s;
+}
+function addRow(container, autofocus) {
+  var key = 'k' + (++K) + '_';
+  var id = nextBadge();
+  var html = ROW_TPL.replace(/__ID__/g, id).replace(/__K__/g, key);
+  var div = document.createElement('div');
+  div.className = 'row'; div.dataset.sex = 'M'; div.dataset.key = key; div.dataset.idseed = id;
+  div.innerHTML = html;
+  container.appendChild(div);
+  if (autofocus) div.querySelector('input[type="text"]').focus();
+}
+function renumber() {
+  document.querySelectorAll('.rows .row').forEach(function(row, i) {
+    var id = 'T-' + (i + 1 < 10 ? '0' + (i + 1) : i + 1);
+    var badge = row.querySelector('.badge'); if (badge) badge.textContent = id;
+    var ti = row.querySelector('input[type="text"]');
+    var seed = row.dataset.idseed;
+    if (ti && (ti.value === seed || ti.value === '')) { ti.value = id; row.dataset.idseed = id; }
+  });
+}
+function val(row, key) {
+  var raw = (document.getElementById(key) || {value: ''}).value.trim();
+  return raw === '' ? null : parseFloat(raw);
+}
+function rowsData() {
+  var data = [];
+  document.querySelectorAll('.rows .row').forEach(function(row, i) {
+    var key = row.dataset.key;
+    var r = {
+      testId: (document.getElementById(key + 'id') || {value:''}).value || row.dataset.idseed,
+      sex: row.dataset.sex,
+      age: val(row, key + 'age'),
+      height: val(row, key + 'h'),
+      weight: val(row, key + 'w'),
+      ours: val(row, key + 'ours'),
+      comp: val(row, key + 'comp')
+    };
+    var verdict = document.getElementById(key + 'verdict');
+    r.verdict = verdict ? verdict.dataset.verdict : '';
+    data.push(r);
+  });
+  return data;
+}
+function compute() {
+  document.querySelectorAll('.rows .row').forEach(function(row) {
+    var key = row.dataset.key;
+    var verdictEl = document.getElementById(key + 'verdict');
+    var r = rowsData().find(function(x){ return x.testId === ((document.getElementById(key + 'id')||{value:''}).value); });
+    var g = row.dataset.sex, age = parseFloat((document.getElementById(key+'age')||{value:''}).value),
+        h = parseFloat((document.getElementById(key+'h')||{value:''}).value),
+        w = parseFloat((document.getElementById(key+'w')||{value:''}).value),
+        ours = parseFloat((document.getElementById(key+'ours')||{value:''}).value),
+        comp = parseFloat((document.getElementById(key+'comp')||{value:''}).value);
+    if (!(g && age && h && w && ours && comp)) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
+    var expected = (g === 'M')
+      ? 2.447 - 0.09516 * age + 0.1074 * h + 0.3362 * w
+      : -2.097 + 0.1069 * h + 0.2466 * w;
+    var delta = Math.abs(expected - comp);
+    var pct = (expected / w) * 100;
+    var okDelta = delta <= 0.05;
+    var pctOK = pct >= 45 && pct <= 65;
+    var vClass, vLabel;
+    if (okDelta && pctOK) { vClass = 'v-pass'; vLabel = 'PASS'; }
+    else if (!okDelta) { vClass = 'v-bad'; vLabel = 'MISMATCH \u2014 check entry'; }
+    else { vClass = 'v-flag'; vLabel = 'FLAG \u2014 outside 45-65%, route to Dr. Chin'; }
+    verdictEl.dataset.verdict = vLabel.indexOf('PASS') === 0 ? 'PASS' : (vLabel.indexOf('FLAG') === 0 ? 'FLAG' : 'MISMATCH');
+    verdictEl.innerHTML =
+      '<span class="vtab ' + vClass + '">' + vLabel + '</span>'
+      + '<span class="vtab" style="background:#f0f3f7;color:#173a5c;border:1.5px solid #c8d0da;">expected '
+      + expected.toFixed(2) + ' L</span>'
+      + '<span class="vtab" style="background:#f0f3f7;color:#173a5c;border:1.5px solid #c8d0da;">\u0394 ' + delta.toFixed(2)
+      + ' L &bull; ' + pct.toFixed(1) + '% wt</span>';
+  });
+}
+function csv() {
+  var rows = rowsData();
+  var out = 'TestId,Sex,Age,Height_cm,Weight_kg,OurTBW_L,ComparatorTBW_L,Verdict,Entered\n';
+  rows.forEach(function(r) {
+    out += [r.testId, r.sex, r.age, r.height, r.weight, r.ours, r.comp, r.verdict].join(',') + '\n';
+  });
+  return out;
+}
+function emitCsv(show) {
+  var t = document.getElementById('csvOut');
+  t.value = csv(); t.style.display = show ? 'block' : 'none';
+  if (show) { t.select(); try { document.execCommand('copy'); } catch(e) {} }
+}
+function downloadCsv() {
+  var blob = new Blob([csv()], {type: 'text/csv'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tbw-validation-real-patients.csv';
+  a.click();
+}
+function printForm() {
+  while (document.querySelectorAll('.rows .row').length < 8) addRow(document.getElementById('rows'), false);
+  renumber();
+  window.print();
+}
+document.addEventListener('input', compute);
+addRow(document.getElementById('rows'), false);
+addRow(document.getElementById('rows'), false);
+</script>
+</body>
+</html>
