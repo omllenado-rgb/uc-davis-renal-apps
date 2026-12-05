@@ -224,7 +224,7 @@
         // Watson formula for total body water (V) in liters
         function watsonTBW(gender, age, heightCm, weightKg) {
             if (gender === 'male') {
-                return 2.447 - (0.09156 * age) + (0.1074 * heightCm) + (0.3362 * weightKg);
+                return 2.447 - (0.09516 * age) + (0.1074 * heightCm) + (0.3362 * weightKg);
             } else {
                 return -2.097 + (0.1069 * heightCm) + (0.2466 * weightKg);
             }
