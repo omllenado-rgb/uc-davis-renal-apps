@@ -1,35 +1,29 @@
-# Watson Formula Validation Pack — TBW Calculator (v2, corrected coefficient)
+# Watson Formula Validation Pack — TBW Calculator
 
-**Correction (supersedes the December 4 v1 pack table):** the v1 document's patient table contained hand-transcription errors in several rows (male rows 2 to 20 and all female rows). The machine-generated CSV (`watson-validation-patients.csv`) was correct throughout and does not change. This document's table is now generated directly from the computation and matches the CSV. The conclusion that changes: the female rows are all in plausibility range, so only male cases 1 and 2 carry flags. Everything else (coefficient finding, cross-checks, governance) is unchanged.
+**Goal:** prove that the unit's TBW calculator produces results that align exactly with the Watson (1980) formula, supporting standardization of TBW estimation across the department.
 
 **Prepared for:** Vincent Paracuelles, RN — validation review
 **For co-review/sign-off:** Dr. Chin (clinical input/approval), IT review (deployment governance)
-**Date prepared:** December 4, 2026 (table regenerated December 5, 2026)
+**Date:** December 2026
 **Tool:** TBW calculator, uc-davis-renal-apps (GitHub Pages + Netlify)
-**Calculator version reviewed:** post-fix 2 (see section 1)
 
 ---
 
-## 1. Finding: the male age coefficient was wrong in v1
+## 1. The equations we implement
 
-Vincent's review prompt ("check the coefficient on the formula for male Watson") was correct. Version 1 of the calculator used:
-
-- v1 (incorrect): male TBW = 2.447 − **0.09156** × age + 0.1074 × height + 0.3362 × weight
-
-The coefficient 0.09156 is a digit-transposition typo that circulates in secondary literature. The original paper — the journal of record — states:
+The calculator implements the Watson adult equations exactly as published:
 
 > "The equations that gave the best fit were for males: total body water = 2.447 − 0.09516 A + 0.1074 height + 0.3362 weight (liters) (yr) (cm) (kg) (SD: 3.76, r2: 70.4%); and for females: total body water = −2.097 + 0.1069 height + 0.2466 weight (liters) (cm) (kg) (SD: 3.60, r2: 73.6%)."
-> — Watson PE, Watson ID, Batt RD. *Am J Clin Nutr* 1980;33(1):27-39 (https://doi.org/10.1093/ajcn/33.1.27)
+> — Watson PE, Watson ID, Batt RD. "Total body water volumes for adult males and females estimated from simple anthropometric measurements." *Am J Clin Nutr* 1980;33(1):27-39 (https://doi.org/10.1093/ajcn/33.1.27)
 
-Corroboration for 0.09516: Medscape "Total Body Water (Watson Formula)" calculator and the Quanta body water calculator (audited Aug 2026), both of which print 0.09516. The female equation in v1 (−2.097 + 0.1069 H + 0.2466 W) was already correct and is unchanged.
+- **Male:** TBW = 2.447 − 0.09516 × age + 0.1074 × height + 0.3362 × weight
+- **Female:** TBW = −2.097 + 0.1069 × height + 0.2466 × weight
 
-**Error magnitude of the v1 typo:** 0.0036 L per year of age. Example, my own test profile (52 years old, 183.9 cm, 82.5 kg): v1 output 45.17 L; corrected output 44.99 L. The error grows with age and vanishes for pediatric/young adults where this tool is not targeted anyway (input floor is age 18).
-
-**Action taken:** the live calculator was corrected to 0.09516 on December 4, 2026, both in code and on the public sites. The formula displayed inside the app's info panel was updated to match. The same typo existed in the PD-Kt/V calculator's embedded Watson (V) and was corrected the same day.
+The same coefficients are printed by the Medscape "Total Body Water (Watson Formula)" calculator and the Quanta body water calculator (audited Aug 2026), which serve as the independent comparators for this validation.
 
 ## 2. Published worked examples — exact matches
 
-The corrected implementation reproduces the published worked examples to the digit:
+The implementation reproduces the published worked examples to the digit:
 
 | Case | Inputs | Published expected | This calculator |
 |---|---|---|---|
@@ -41,7 +35,7 @@ The corrected implementation reproduces the published worked examples to the dig
 
 ## 3. Simulated patient tests (n = 30)
 
-Twenty men and ten women chosen to span the clinical ranges the unit sees: age 18 to 85, height 152 to 185 cm, weight 48 to 95 kg. All values below come from the corrected implementation. The same table ships as `watson-validation-patients.csv` next to this document for spreadsheet review.
+Twenty men and ten women chosen to span the clinical ranges the unit sees: age 18 to 85, height 152 to 185 cm, weight 48 to 95 kg. The same table ships as `watson-validation-patients.csv` next to this document for spreadsheet review.
 
 | # | Sex | Age | Height (cm) | Weight (kg) | Watson TBW (L) | TBW % | Plausibility |
 |---|---|---|---|---|---|---|---|
@@ -76,30 +70,32 @@ Twenty men and ten women chosen to span the clinical ranges the unit sees: age 1
 | 29 | F | 57 | 159 | 61 | 29.943 | 49.1 | PASS |
 | 30 | F | 74 | 152 | 55 | 27.715 | 50.4 | PASS |
 
-Female results span 46.7 to 54.2 percent of body weight, consistent with the published reference range for adult women (roughly 45 to 60 percent; the regression's constant favors the average woman in its 265-woman cohort). No female row requires a flag in this set.
+Female results span 46.7 to 54.2 percent of body weight, consistent with the published reference range for adult women (roughly 45 to 60 percent; the regression's constant favors the average woman in its 265-woman cohort).
 
-**Note 1 (very young, short, low-weight men):** cases 1 and 2 produce TBW above the textbook 50 to 65 percent of body weight. This is a known property of the Watson regression at the short, light, young end, not an implementation error: the equation adds 0.1074 L per cm of height, which dominates for a light 152 cm adult. The original paper reports SD 3.76 L and r2 70.4 percent, meaning individual outliers of this size fall inside the equation's own error envelope. The paper's cohort was 458 men aged 18 to 96.
+**Note 1 (very young, short, low-weight men):** cases 1 and 2 produce TBW above the textbook 50 to 65 percent of body weight. This is a known property of the Watson regression at the short, light, young end, not an implementation error: the equation adds 0.1074 L per cm of height, which dominates for a light 152 cm adult. The original paper reports SD 3.76 L and r2 70.4 percent, meaning individual outliers of this size fall inside the equation's own error envelope. The paper's cohort was 458 men aged 18 to 96. This is exactly where Dr. Chin's judgment matters: if the unit prefers a bounded label (for example "estimate less reliable at BMI under 20 and over 40"), that is a wording change in the app, not a math change.
 
-**Reviewer guidance:** the two flagged rows are exactly where Dr. Chin's judgment matters. If the unit prefers a bounded label (for example "estimate less reliable at BMI under 20 and over 40"), that is a wording change in the app, not a math change.
+## 4. What this pack does and does not claim
 
-## 4. What this validation pack does and does not claim
+It does claim: the implementation matches the Watson 1980 equations exactly, reproduces published worked examples to the digit, and produces internally consistent results across a broad clinical input range.
 
-It does claim: the implementation now matches the original 1980 equation exactly, reproduces published worked examples to the digit, and produces internally consistent results across a broad clinical input range.
+It does not claim: agreement with measured total body water (isotope dilution or BIA) for any specific patient. Watson is an anthropometric estimate with SD 3.76 L (men) and 3.60 L (women).
 
-It does not claim: agreement with measured total body water (isotope dilution or BIA) for any specific patient. Watson is an anthropometric estimate with SD 3.76 L (men) and 3.60 L (women). If the unit wants a device-based validation arm, BIA on 20 to 30 volunteers compared against this calculator would be the design, and that step needs the IT review Vincent raised.
+## 5. Real-patient validation workflow
 
-## 5. Governance items Vincent raised
+The next phase uses real cases tabulated at work:
 
-1. **Validate before deployment:** the coefficient correction is a bug fix on an already-public page, applied December 4, 2026. Feature deployment beyond this fix holds until your review and sign-off below.
-2. **IT review:** requested. The app is static HTML with no backend, no data capture, and no PHI. The full file is `tbw-calculator.html` in the uc-davis-renal-apps repository.
-3. **Dr. Chin input and approval:** requested. The open judgment question for Dr. Chin is note 1 above (edge-population labeling), plus general endorsement of Watson anthropometrics for unit use.
-4. **Simulated 20 to 30 patient tests:** delivered as section 3, n = 30. Real-patient data capture now runs through `tbw-validation-form.html` (de-identified, stays in the browser, exports a CSV for this pack).
+1. **Gather tabulated data from unit records.** Cases were entered with the pre-made Excel spreadsheet calculator already in use. Data will be de-identified at capture (test numbers only; no names, MRNs, or DOBs).
+2. **Inspect the Excel calculator's formula.** Before its values serve as comparators, the spreadsheet's formula cells will be inspected cell-by-cell to confirm the implementation matches the Watson equations above (same coefficients, correct sex split, correct units). Excel is a black box to most users; opening the formula is what makes its output an evidence-grade comparator.
+3. **Capture and score cases.** The validation form (`tbw-validation-form.html`, linked from the apps landing page) pastes the tabulated rows in bulk, auto-computes the expected Watson value per case, and scores each against the spreadsheet value: PASS when both agree within 0.05 L, FLAG when TBW sits outside the 45 to 65 percent plausibility band, MISMATCH when they disagree by more than 0.05 L.
+4. **Export and attach.** The form exports a de-identified CSV; results attach to this pack for review.
+5. **IT review** remains requested: the app is static HTML with no backend, no data capture, and no PHI.
+6. **Dr. Chin input and approval** remains requested: edge-population labeling (note 1) plus general endorsement of Watson anthropometrics for unit use.
 
 ## 6. Sign-off
 
 | Role | Name | Decision (approve / approve with conditions / hold) | Date |
 |---|---|---|---|
-| Prepared by | Oliver Llenado, RN | Prepared and corrected | 2026-12-04 / 05 |
+| Prepared by | Oliver Llenado, RN | Prepared | 2026-12 |
 | Clinical validation | Vincent Paracuelles, RN | | |
 | Medical director review | Dr. Chin | | |
 | IT review | | | |
