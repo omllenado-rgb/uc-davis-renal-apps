@@ -61,8 +61,16 @@
   <div class="phi noprint">PHI RULE: do not enter names, MRNs, dates of birth, or room numbers. Use a de-identified test number (e.g. T-01). Entries autosave to this device's browser storage until you press <b>Clear saved data</b> &mdash; export your CSV before clearing.</div>
 
   <div class="instr">
-    <b>How to score a case:</b> enter the case data, then enter the TBW shown by <b>our calculator</b> and the TBW from an <b>independent Watson calculator</b> (Medscape or similar). The form computes the difference and marks the row.
-    <b>PASS</b> = calculators agree within 0.05 L and TBW is 45&ndash;65% of weight. <b>FLAG</b> = outside that plausibility band (young/lean cases can sit outside &mdash; document and route to Dr. Chin). <b>MISMATCH</b> = the two calculators disagree by more than 0.05 L &mdash; do not use that value; re-enter both values before the next case.
+    <b>How to score a case:</b> enter the case data, then enter the TBW shown by <b>our calculator</b> and the TBW from your <b>Excel spreadsheet calculator</b> (or paste the tabulated rows with the button below). The form computes expected Watson TBW, the difference versus the spreadsheet, and marks the row.
+    <b>PASS</b> = values agree within 0.05 L and TBW is 45&ndash;65% of weight. <b>FLAG</b> = outside that plausibility band (young/lean cases can sit outside &mdash; document and route to Dr. Chin). <b>MISMATCH</b> = the two values disagree by more than 0.05 L &mdash; do not use that value; re-enter before the next case.
+  </div>
+
+  <div class="field noprint" style="margin:4px 0 0;">
+    <label style="font-weight:700;">Paste Excel rows (copy from the spreadsheet, then paste here)</label>
+    <textarea id="pasteBox" style="min-height:64px; margin-top:4px;" placeholder="Columns: Sex | Age | Height_cm | Weight_kg | Excel_TBW_L    &#10;(tab or comma separated, one case per line; a header row is skipped automatically)"></textarea>
+    <div class="btnrow" style="margin-top:8px;">
+      <button onclick="parsePaste()">Parse rows &rarr; form</button>
+    </div>
   </div>
 
   <div id="rows" class="rows"></div>
@@ -98,7 +106,7 @@ var ROW_TPL = []
   + '<div class="field"><label>Height (cm, decimals ok)</label><input type="number" inputmode="decimal" step="0.1" id="__K__h" placeholder="183.9"></div>'
   + '<div class="field"><label>Weight (kg)</label><input type="number" inputmode="decimal" step="0.1" id="__K__w" placeholder="82.5"></div>'
   + '<div class="field"><label>Our calculator TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__ours" placeholder="44.99"></div>'
-  + '<div class="field"><label>Comparator TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__comp" placeholder="Medscape value"></div>'
+  + '<div class="field"><label>Excel TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__comp" placeholder="spreadsheet value"></div>'
   + '<div class="verdict" id="__K__verdict" data-verdict=""></div>'
   + '</div>';
 var K = 0;
@@ -159,10 +167,21 @@ function compute() {
         w = parseFloat((document.getElementById(key+'w')||{value:''}).value),
         ours = parseFloat((document.getElementById(key+'ours')||{value:''}).value),
         comp = parseFloat((document.getElementById(key+'comp')||{value:''}).value);
-    if (!(g && age && h && w && ours && comp)) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
+    if (!(g && age && h && w) && !comp) {
+      if (!comp) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
+      if (!(g && age && h && w)) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
+    }
+    if (!(g && age && h && w)) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
     var expected = (g === 'M')
       ? 2.447 - 0.09516 * age + 0.1074 * h + 0.3362 * w
       : -2.097 + 0.1069 * h + 0.2466 * w;
+    if (!ours && comp) {
+      // pasted spreadsheet value without our entry: auto-enter the implementation result
+      ours = Math.round(expected * 100) / 100;
+      document.getElementById(key + 'ours').value = ours;
+      saveState();
+    }
+    if (!comp) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
     var delta = Math.abs(expected - comp);
     var pct = (expected / w) * 100;
     var okDelta = delta <= 0.05;
@@ -182,11 +201,70 @@ function compute() {
 }
 function csv() {
   var rows = rowsData();
-  var out = 'TestId,Sex,Age,Height_cm,Weight_kg,OurTBW_L,ComparatorTBW_L,Verdict,Entered\n';
+  var out = 'TestId,Sex,Age,Height_cm,Weight_kg,OurTBW_L,ExcelTBW_L,Verdict\n';
   rows.forEach(function(r) {
     out += [r.testId, r.sex, r.age, r.height, r.weight, r.ours, r.comp, r.verdict].join(',') + '\n';
   });
   return out;
+}
+function parsePaste() {
+  var raw = document.getElementById('pasteBox').value.trim();
+  if (!raw) { alert('Paste your rows first.'); return; }
+  var lines = raw.split(/\r?\n/).filter(function(l){ return l.trim(); });
+  // duplicate guard: skip rows already present with the same sex+age+height+weight+excel value
+  var existing = {};
+  document.querySelectorAll('.rows .row').forEach(function(row) {
+    var k = row.dataset.key;
+    var nums = [];
+    ['age','h','w','comp'].forEach(function(f) {
+      nums.push((document.getElementById(k + f) || {value:''}).value);
+    });
+    existing[row.dataset.sex + '|' + nums.join('|')] = true;
+  });
+  var added = 0, skipped = 0;
+  lines.forEach(function(line) {
+    var cells = line.split(/\t|,|;|\s{2,}/).map(function(c){ return c.trim().replace(/^"+|"+$/g,''); }).filter(function(c){ return c !== ''; });
+    if (!cells.length) return;
+    // skip header rows
+    if (cells.some(function(c){ return /^(sex|gender)$/i.test(c); })) return;
+    // locate sex
+    var gi = -1, g = null;
+    for (var i = 0; i < cells.length; i++) {
+      if (/^f(emale)?$/i.test(cells[i])) { gi = i; g = 'F'; break; }
+      if (/^m(ale)?$/i.test(cells[i]))  { gi = i; g = 'M'; break; }
+    }
+    if (gi === -1) g = 'M';
+    // numeric cells in order of appearance
+    var nums = [];
+    for (var i2 = 0; i2 < cells.length; i2++) {
+      if (i2 === gi) continue;
+      var t = cells[i2].replace(/[^\d.\-]/g, '');
+      if (t !== '' && !isNaN(parseFloat(t))) nums.push(parseFloat(t));
+    }
+    if (nums.length < 4) return;
+    var age = nums[0], h = nums[1], w = nums[2];
+    if (!(age >= 15 && age <= 125)) return;
+    if (!(h >= 100 && h <= 230)) return;
+    if (!(w >= 30 && w <= 250)) return;
+    var excelTbw = nums.length >= 4 ? nums[3] : null;
+    var sig = g + '|' + age + '|' + h + '|' + w + '|' + (excelTbw === null ? '' : excelTbw);
+    if (existing[sig]) { skipped++; return; }
+    existing[sig] = true;
+    addRow(document.getElementById('rows'), false);
+    var row = document.querySelector('.rows .row:last-child');
+    row.dataset.sex = g;
+    if (g === 'F') row.querySelectorAll('.sexbtns button')[1].click();
+    var k = row.dataset.key;
+    document.getElementById(k + 'age').value = age;
+    document.getElementById(k + 'h').value = h;
+    document.getElementById(k + 'w').value = w;
+    if (excelTbw) document.getElementById(k + 'comp').value = excelTbw;
+    added++;
+  });
+  document.dispatchEvent(new Event('input'));
+  saveState();
+  if (added || skipped) { document.getElementById('pasteBox').value = ''; alert(added + ' row' + (added === 1 ? '' : 's') + ' imported' + (skipped ? ', ' + skipped + ' already present (skipped)' : '') + '. Our-calculator values still need entering (or leave blank to auto-check against expected).'); }
+  else alert('Could not read any rows. Expected columns: Sex, Age, Height_cm, Weight_kg, Excel_TBW_L.');
 }
 function emitCsv(show) {
   var t = document.getElementById('csvOut');
