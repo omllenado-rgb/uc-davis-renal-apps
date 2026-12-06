@@ -62,7 +62,7 @@
 
   <div class="instr">
     <b>How to score a case:</b> enter each case manually below &mdash; Sex, Age, Height, Weight, the TBW shown by <b>our calculator</b>, and the TBW calculated in your <b>Excel spreadsheet calculator</b> from the same record. The form computes expected Watson TBW, the difference versus the spreadsheet, and marks the row.
-    <b>PASS</b> = values agree within 0.05 L and TBW is 45&ndash;65% of weight. <b>FLAG</b> = outside that plausibility band (young/lean cases can sit outside &mdash; document and route to Dr. Chin). <b>MISMATCH</b> = the two values disagree by more than 0.05 L &mdash; re-enter before the next case.
+    <b>PASS</b> = values agree within 0.05 L and TBW is inside the age-aware plausibility band (<b>M/F under 65: 50&ndash;65% / 45&ndash;60% of weight; 65 and over: 45&ndash;62% / 40&ndash;55%</b> &mdash; TBW share declines with age). <b>FLAG</b> = outside that band &mdash; document and route to Dr. Chin. <b>MISMATCH</b> = the two values disagree by more than 0.05 L &mdash; re-enter before the next case.
   </div>
 
   <div id="rows" class="rows"></div>
@@ -177,11 +177,15 @@ function compute() {
     var delta = Math.abs(expected - comp);
     var pct = (expected / w) * 100;
     var okDelta = delta <= 0.05;
-    var pctOK = pct >= 45 && pct <= 65;
+    // age-aware plausibility band: TBW as % of weight declines with age
+    var band;
+    if (g === 'M') { band = age >= 65 ? [45, 62] : [50, 65]; }
+    else { band = age >= 65 ? [40, 55] : [45, 60]; }
+    var pctOK = pct >= band[0] && pct <= band[1];
     var vClass, vLabel;
     if (okDelta && pctOK) { vClass = 'v-pass'; vLabel = 'PASS'; }
     else if (!okDelta) { vClass = 'v-bad'; vLabel = 'MISMATCH \u2014 check entry'; }
-    else { vClass = 'v-flag'; vLabel = 'FLAG \u2014 outside 45-65%, route to Dr. Chin'; }
+    else { vClass = 'v-flag'; vLabel = 'FLAG \u2014 outside plausibility band (' + band[0] + '\u2013' + band[1] + '% at age ' + Math.round(age) + '), route to Dr. Chin'; }
     verdictEl.dataset.verdict = vLabel.indexOf('PASS') === 0 ? 'PASS' : (vLabel.indexOf('FLAG') === 0 ? 'FLAG' : 'MISMATCH');
     verdictEl.innerHTML =
       '<span class="vtab ' + vClass + '">' + vLabel + '</span>'
