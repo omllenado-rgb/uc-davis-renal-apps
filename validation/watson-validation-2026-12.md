@@ -1,6 +1,6 @@
 # Watson Formula Validation Pack — TBW Calculator
 
-**Goal:** prove that the unit's TBW calculator produces results that align exactly with the Watson (1980) formula, supporting standardization of TBW estimation across the department. Validation runs on real cases pulled from unit records.
+**Goal:** demonstrate that the unit's TBW calculator accurately implements the Watson (1980) equations and produces outputs consistent with independently verified calculations, supporting standardization of TBW estimation across the department.
 
 **Prepared for:** Vincent Paracuelles, RN — validation review
 **For co-review/sign-off:** Dr. Chin (clinical input/approval), IT review (deployment governance)
@@ -9,7 +9,15 @@
 
 ---
 
-## 1. The equations we implement
+## Validation flow at a glance
+
+> Published Watson (1980) equations → independent reference calculations (published worked examples) → secondary manual verification (hand calculations) → Excel comparator (after formula inspection) → web calculator output on the validation form → PASS / FLAG / MISMATCH assessment → de-identified CSV results → review and sign-off.
+
+## 1. Intended use
+
+This calculator is intended to provide a standardized estimate of total body water using the Watson anthropometric equations. It serves as a clinical calculation aid and does not replace clinician judgment or direct measurement methods when clinically indicated.
+
+## 2. The equations we implement
 
 The calculator implements the Watson adult equations exactly as published:
 
@@ -21,7 +29,7 @@ The calculator implements the Watson adult equations exactly as published:
 
 The same coefficients are printed by the Medscape "Total Body Water (Watson Formula)" calculator and the Quanta body water calculator (audited Aug 2026), which serve as independent corroboration.
 
-## 2. Alignment cross-checks — published worked examples
+## 3. Alignment cross-checks — published worked examples
 
 The implementation reproduces the published worked examples to the digit:
 
@@ -31,33 +39,42 @@ The implementation reproduces the published worked examples to the digit:
 | Quanta variant (male, 100 kg) | 35 y, 180 cm, 100 kg | 52.0684 L | 52.068 L |
 | Quanta female, same body | 35 y, 180 cm, 80 kg | 36.873 L | 36.873 L |
 
-(All three are computed by hand on the page and agree to the displayed precision.)
+All three cases were verified by hand directly from the published Watson equations; the hand calculations matched both the web application outputs and the independently published reference values within rounding tolerance (±0.05 L). This manual verification provides an independent layer beyond calculator-to-calculator comparison.
 
-## 3. Real-patient validation workflow
+## 4. Real-patient validation workflow
 
-The validation runs entirely on real cases pulled from unit records:
+The validation runs on real cases pulled from unit records. A minimum of 20 to 30 representative cases will be evaluated, spanning both sexes and a range of ages, heights, and weights consistent with the unit's population.
 
 1. **Pull the tabulated data.** Cases come from unit records, where entries were already calculated by the pre-made Excel spreadsheet calculator in use.
 2. **De-identify at capture.** Test numbers only (T-01, T-02, ...); no names, MRNs, or DOBs go on the form or into any export.
-3. **Inspect the Excel calculator's formula.** Before its values serve as comparators, the spreadsheet's formula cells will be inspected cell-by-cell to confirm the implementation matches the Watson equations above (same coefficients, correct sex split, correct units). Excel is a black box to most users; opening the formula is what makes its output an evidence-grade comparator.
+3. **Inspect the Excel calculator's formula.** Before its values serve as comparators, the spreadsheet's formula cells will be inspected cell-by-cell to confirm the implementation matches the Watson equations above (same coefficients, correct sex split, correct units). Because spreadsheet calculations are not readily visible to most end users, direct formula inspection is necessary to verify computational equivalence.
 4. **Enter the cases on the TBW Validation Data Form.** The form (`tbw-validation-form.html`, linked from the apps landing page) takes manual entry one case at a time, following the record layout: Sex, Age, Height, Weight, then the two TBW values. For each case it computes the expected TBW with our calculator's Watson formula and compares it against the spreadsheet's value.
-5. **Score every case.** PASS when both agree within 0.05 L. FLAG when TBW sits outside the 45 to 65 percent plausibility band — expected behavior at some extremes (very young, short, low-weight men can exceed 65 percent because the equation's height term dominates; the original paper reports SD 3.76 L, so individual outliers of that size fall inside its own error envelope). MISMATCH when the two values disagree by more than 0.05 L — re-enter before the next case; a mismatch is exactly the discrepancy this validation exists to surface.
-6. **Export and attach.** The form exports a de-identified CSV; results attach to this pack for review by Vincent, Dr. Chin, and IT.
+5. **Secondary manual verification.** A representative subsample of cases (at least one in five, inclusive of both sexes) will be verified by hand directly from the published equations. The hand results must match both the Excel and web application outputs within rounding tolerance; any exception is raised for review before the sample counts toward validation.
+6. **Acceptance criteria.** A tolerance of ±0.05 L was selected to account for display rounding to two decimals while still requiring computational equivalence between implementations. PASS requires agreement within that tolerance; MISMATCH indicates a discrepancy larger than display rounding and triggers re-entry and investigation. A FLAG records a TBW outside the 45 to 65 percent plausibility band — expected behavior at some extremes (very young, short, low-weight men can exceed 65 percent because the equation's height term dominates; the original paper reports SD 3.76 L, so individual outliers of that size fall inside its own error envelope) — and routes the case for clinical interpretation rather than treating it as an implementation fault.
+7. **Export and attach.** The form exports a de-identified CSV; results attach to this pack for review by Vincent, Dr. Chin, and IT.
 
-## 4. What this pack does and does not claim
+## 5. Validation conclusions
 
-It does claim: the implementation matches the Watson 1980 equations exactly, reproduces published worked examples to the digit, and its comparison engine scores real cases against those equations automatically.
+**Validated (on completion of the workflow above):**
 
-It does not claim: agreement with measured total body water (isotope dilution or BIA) for any specific patient. Watson is an anthropometric estimate with SD 3.76 L (men) and 3.60 L (women).
+- Correct implementation of the published Watson equations.
+- Reproduction of published reference calculations.
+- Consistent agreement with independently verified comparator calculations.
 
-## 5. Governance
+**Not validated:**
 
-1. **IT review:** requested. The calculator and the validation form are static HTML with no backend, no data capture, and no PHI.
-2. **Dr. Chin input and approval:** requested. The open judgment question: how to label plausibility flags at population extremes (see the FLAG definition above), plus general endorsement of Watson anthropometrics for unit use.
+- Agreement with direct TBW measurements (isotope dilution, bioelectrical impedance).
+- Clinical outcomes associated with TBW-guided decisions.
+- Predictive performance in specific patient populations.
+
+## 6. Governance
+
+1. **IT review:** requested. The application performs all calculations client-side within the user's browser. No patient information is transmitted, logged, or interfaced to any external system: the tool does not connect to the EHR or to any institutional database. The validation form stores de-identified entries only, within the user's own device browser storage, until exported or cleared by the user. There is no backend, no account system, and no telemetry.
+2. **Dr. Chin input and approval:** requested. The open judgment question: how to label plausibility flags at population extremes (see the FLAG definition in the workflow), plus general endorsement of Watson anthropometrics for unit use.
 3. **Excel formula inspection:** step 3 of the workflow above — performed before the spreadsheet values are treated as comparators.
 4. **Deployment hold:** feature changes beyond the current calculator hold until the reviews above complete.
 
-## 6. Sign-off
+## 7. Sign-off
 
 | Role | Name | Decision (approve / approve with conditions / hold) | Date |
 |---|---|---|---|
