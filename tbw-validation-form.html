@@ -61,16 +61,8 @@
   <div class="phi noprint">PHI RULE: do not enter names, MRNs, dates of birth, or room numbers. Use a de-identified test number (e.g. T-01). Entries autosave to this device's browser storage until you press <b>Clear saved data</b> &mdash; export your CSV before clearing.</div>
 
   <div class="instr">
-    <b>How to score a case:</b> enter the case data, then enter the TBW shown by <b>our calculator</b> and the TBW from your <b>Excel spreadsheet calculator</b> (or paste the tabulated rows with the button below). The form computes expected Watson TBW, the difference versus the spreadsheet, and marks the row.
-    <b>PASS</b> = values agree within 0.05 L and TBW is 45&ndash;65% of weight. <b>FLAG</b> = outside that plausibility band (young/lean cases can sit outside &mdash; document and route to Dr. Chin). <b>MISMATCH</b> = the two values disagree by more than 0.05 L &mdash; do not use that value; re-enter before the next case.
-  </div>
-
-  <div class="field noprint" style="margin:4px 0 0;">
-    <label style="font-weight:700;">Paste Excel rows (copy from the spreadsheet, then paste here)</label>
-    <textarea id="pasteBox" style="min-height:64px; margin-top:4px;" placeholder="Columns: Sex | Age | Height_cm | Weight_kg | Excel_TBW_L    &#10;(tab or comma separated, one case per line; a header row is skipped automatically)"></textarea>
-    <div class="btnrow" style="margin-top:8px;">
-      <button onclick="parsePaste()">Parse rows &rarr; form</button>
-    </div>
+    <b>How to score a case:</b> enter each case manually below &mdash; Sex, Age, Height, Weight, the TBW shown by <b>our calculator</b>, and the TBW calculated in your <b>Excel spreadsheet calculator</b> from the same record. The form computes expected Watson TBW, the difference versus the spreadsheet, and marks the row.
+    <b>PASS</b> = values agree within 0.05 L and TBW is 45&ndash;65% of weight. <b>FLAG</b> = outside that plausibility band (young/lean cases can sit outside &mdash; document and route to Dr. Chin). <b>MISMATCH</b> = the two values disagree by more than 0.05 L &mdash; re-enter before the next case.
   </div>
 
   <div id="rows" class="rows"></div>
@@ -80,8 +72,8 @@
     <a href="#" class="ghost" onclick="printForm(); return false;">Print / blank sheet</a>
   </div>
   <div class="btnrow noprint">
-    <button onclick="emitCsv(true)">Copy CSV</button>
-    <button class="ghost" onclick="downloadCsv()">Download CSV</button>
+    <button onclick="downloadCsv()">Download CSV</button>
+    <button class="ghost" onclick="emitCsv(true)">Copy CSV</button>
     <button class="ghost" onclick="clearState()">Clear saved data</button>
   </div>
   <textarea id="csvOut" class="noprint" readonly placeholder="CSV appears here after Copy CSV"></textarea>
@@ -206,65 +198,6 @@ function csv() {
     out += [r.testId, r.sex, r.age, r.height, r.weight, r.ours, r.comp, r.verdict].join(',') + '\n';
   });
   return out;
-}
-function parsePaste() {
-  var raw = document.getElementById('pasteBox').value.trim();
-  if (!raw) { alert('Paste your rows first.'); return; }
-  var lines = raw.split(/\r?\n/).filter(function(l){ return l.trim(); });
-  // duplicate guard: skip rows already present with the same sex+age+height+weight+excel value
-  var existing = {};
-  document.querySelectorAll('.rows .row').forEach(function(row) {
-    var k = row.dataset.key;
-    var nums = [];
-    ['age','h','w','comp'].forEach(function(f) {
-      nums.push((document.getElementById(k + f) || {value:''}).value);
-    });
-    existing[row.dataset.sex + '|' + nums.join('|')] = true;
-  });
-  var added = 0, skipped = 0;
-  lines.forEach(function(line) {
-    var cells = line.split(/\t|,|;|\s{2,}/).map(function(c){ return c.trim().replace(/^"+|"+$/g,''); }).filter(function(c){ return c !== ''; });
-    if (!cells.length) return;
-    // skip header rows
-    if (cells.some(function(c){ return /^(sex|gender)$/i.test(c); })) return;
-    // locate sex
-    var gi = -1, g = null;
-    for (var i = 0; i < cells.length; i++) {
-      if (/^f(emale)?$/i.test(cells[i])) { gi = i; g = 'F'; break; }
-      if (/^m(ale)?$/i.test(cells[i]))  { gi = i; g = 'M'; break; }
-    }
-    if (gi === -1) g = 'M';
-    // numeric cells in order of appearance
-    var nums = [];
-    for (var i2 = 0; i2 < cells.length; i2++) {
-      if (i2 === gi) continue;
-      var t = cells[i2].replace(/[^\d.\-]/g, '');
-      if (t !== '' && !isNaN(parseFloat(t))) nums.push(parseFloat(t));
-    }
-    if (nums.length < 4) return;
-    var age = nums[0], h = nums[1], w = nums[2];
-    if (!(age >= 15 && age <= 125)) return;
-    if (!(h >= 100 && h <= 230)) return;
-    if (!(w >= 30 && w <= 250)) return;
-    var excelTbw = nums.length >= 4 ? nums[3] : null;
-    var sig = g + '|' + age + '|' + h + '|' + w + '|' + (excelTbw === null ? '' : excelTbw);
-    if (existing[sig]) { skipped++; return; }
-    existing[sig] = true;
-    addRow(document.getElementById('rows'), false);
-    var row = document.querySelector('.rows .row:last-child');
-    row.dataset.sex = g;
-    if (g === 'F') row.querySelectorAll('.sexbtns button')[1].click();
-    var k = row.dataset.key;
-    document.getElementById(k + 'age').value = age;
-    document.getElementById(k + 'h').value = h;
-    document.getElementById(k + 'w').value = w;
-    if (excelTbw) document.getElementById(k + 'comp').value = excelTbw;
-    added++;
-  });
-  document.dispatchEvent(new Event('input'));
-  saveState();
-  if (added || skipped) { document.getElementById('pasteBox').value = ''; alert(added + ' row' + (added === 1 ? '' : 's') + ' imported' + (skipped ? ', ' + skipped + ' already present (skipped)' : '') + '. Our-calculator values still need entering (or leave blank to auto-check against expected).'); }
-  else alert('Could not read any rows. Expected columns: Sex, Age, Height_cm, Weight_kg, Excel_TBW_L.');
 }
 function emitCsv(show) {
   var t = document.getElementById('csvOut');
