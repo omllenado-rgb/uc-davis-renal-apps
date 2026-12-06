@@ -220,10 +220,27 @@ function printForm() {
   renumber();
   window.print();
 }
-document.addEventListener('input', function(){ compute(); saveState(); });
+document.addEventListener('input', function(){ compute(); saveState(); autoExtend(); });
 addRow(document.getElementById('rows'), false);
 addRow(document.getElementById('rows'), false);
 loadState();
+
+// Continuous entry: whenever the last case row is complete, keep one empty row ready below it.
+function autoExtend() {
+  var rows = document.querySelectorAll('.rows .row');
+  if (rows.length === 0) {
+    addRow(document.getElementById('rows'), false);
+    renumber();
+    return;
+  }
+  var last = rows[rows.length - 1];
+  var k = last.dataset.key;
+  var complete = ['age','h','w','ours','comp'].every(function(f) {
+    var el = document.getElementById(k + f);
+    return el && el.value.trim() !== '';
+  });
+  if (complete) addRow(document.getElementById('rows'), false);
+}
 
 function saveState() {
   try {
