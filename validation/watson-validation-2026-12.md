@@ -1,6 +1,6 @@
 # Watson Formula Validation Pack — TBW Calculator
 
-**Goal:** prove that the unit's TBW calculator produces results that align exactly with the Watson (1980) formula, supporting standardization of TBW estimation across the department. Validation runs on real cases pulled from unit records — no simulated patients.
+**Goal:** prove that the unit's TBW calculator produces results that align exactly with the Watson (1980) formula, supporting standardization of TBW estimation across the department. Validation runs on real cases pulled from unit records.
 
 **Prepared for:** Vincent Paracuelles, RN — validation review
 **For co-review/sign-off:** Dr. Chin (clinical input/approval), IT review (deployment governance)
