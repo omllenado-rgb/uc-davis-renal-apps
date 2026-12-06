@@ -58,7 +58,7 @@
   <div class="sub">Watson formula verification &mdash; real patient cases, de-identified</div>
   <div class="sheetbar">UC Davis Health &bull; Acute Renal Services &mdash; TBW Validation Data Form (Watson, corr. coeff. 0.09516) &mdash; rev. 2026-12-04</div>
 
-  <div class="phi noprint">PHI RULE: do not enter names, MRNs, dates of birth, or room numbers. Use a de-identified test number (e.g. T-01). Data stays in this browser only &mdash; export and clear when the review is complete.</div>
+  <div class="phi noprint">PHI RULE: do not enter names, MRNs, dates of birth, or room numbers. Use a de-identified test number (e.g. T-01). Entries autosave to this device's browser storage until you press <b>Clear saved data</b> &mdash; export your CSV before clearing.</div>
 
   <div class="instr">
     <b>How to score a case:</b> enter the case data, then enter the TBW shown by <b>our calculator</b> and the TBW from an <b>independent Watson calculator</b> (Medscape or similar). The form computes the difference and marks the row.
@@ -74,6 +74,7 @@
   <div class="btnrow noprint">
     <button onclick="emitCsv(true)">Copy CSV</button>
     <button class="ghost" onclick="downloadCsv()">Download CSV</button>
+    <button class="ghost" onclick="clearState()">Clear saved data</button>
   </div>
   <textarea id="csvOut" class="noprint" readonly placeholder="CSV appears here after Copy CSV"></textarea>
 
@@ -204,9 +205,56 @@ function printForm() {
   renumber();
   window.print();
 }
-document.addEventListener('input', compute);
+document.addEventListener('input', function(){ compute(); saveState(); });
 addRow(document.getElementById('rows'), false);
 addRow(document.getElementById('rows'), false);
+loadState();
+
+function saveState() {
+  try {
+    var data = [];
+    document.querySelectorAll('.rows .row').forEach(function(row) {
+      var rowdata = { sex: row.dataset.sex };
+      ['age','h','w','ours','comp'].forEach(function(f) {
+        rowdata[f] = (document.getElementById(row.dataset.key + f) || {value:''}).value;
+      });
+      rowdata.id = (row.querySelector('input[type=text]') || {value:''}).value;
+      data.push(rowdata);
+    });
+    localStorage.setItem('tbwValidationForm', JSON.stringify({ saved: Date.now(), rows: data }));
+    return true;
+  } catch(e) { return false; }
+}
+function loadState() {
+  var raw;
+  try { raw = localStorage.getItem('tbwValidationForm'); } catch(e) {}
+  if (!raw) return;
+  try {
+    var state = JSON.parse(raw);
+    if (!state || !state.rows || !state.rows.length) return;
+    document.getElementById('rows').innerHTML = '';
+    state.rows.forEach(function(r) {
+      addRow(document.getElementById('rows'), false);
+      var row = document.querySelector('.rows .row:last-child');
+      row.dataset.sex = r.sex || 'M';
+      if (r.sex === 'F') row.querySelectorAll('.sexbtns button')[1].click();
+      row.querySelector('input[type=text]').value = r.id || row.dataset.idseed;
+      ['age','h','w','ours','comp'].forEach(function(f) {
+        var el = document.getElementById(row.dataset.key + f);
+        if (el && r[f]) el.value = r[f];
+      });
+    });
+    compute();
+  } catch(e) {}
+}
+function clearState() {
+  if (!confirm('Clear all saved validation entries on this device? Export your CSV first if you need it.')) return;
+  try { localStorage.removeItem('tbwValidationForm'); } catch(e) {}
+  document.getElementById('rows').innerHTML = '';
+  K = 0;
+  addRow(document.getElementById('rows'), false);
+  addRow(document.getElementById('rows'), false);
+}
 </script>
 </body>
 </html>
