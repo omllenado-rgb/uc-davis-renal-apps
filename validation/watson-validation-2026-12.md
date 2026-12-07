@@ -15,7 +15,7 @@
 
 ## 1. Intended use
 
-This calculator is intended to provide a standardized estimate of total body water using the Watson anthropometric equations. It is built for every nurse on the unit: any nurse can produce a Watson TBW estimate on demand, from any phone or workstation, without depending on the charge nurse for the calculation. It serves as a clinical calculation aid and does not replace clinician judgment or direct measurement methods when clinically indicated.
+This calculator is intended to provide a standardized estimate of total body water using the Watson anthropometric equations. The unit's current TBW calculator is a spreadsheet that lives on the charge nurse's computer, so access to it is limited to whoever is at that workstation; not every nurse can open it. This tool makes the same Watson calculation available to every nurse on the unit, on demand, from their own phone or any workstation. It serves as a clinical calculation aid and does not replace clinician judgment or direct measurement methods when clinically indicated.
 
 ## 2. The equations we implement
 
