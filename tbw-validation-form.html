@@ -90,7 +90,7 @@ function nextBadge() {
   return 'T-' + (n < 10 ? '0' + n : n);
 }
 var ROW_TPL = []
-  + '<div class="head"><span class="badge">__ID__</span><button class="noprint" style="border:none;background:none;color:#a11c1c;font-weight:700;font-size:13px;" onclick="this.closest(\'.row\').remove(); renumber()">Remove</button></div>'
+  + '<div class="head"><span class="badge">__ID__</span><button class="noprint" style="border:none;background:none;color:#a11c1c;font-weight:700;font-size:13px;" onclick="this.closest(\'.row\').remove(); renumber(); saveState(); compute();">Remove</button></div>'
   + '<div class="rgrid">'
   + '<div class="field"><label>Test ID (de-identified)</label><input type="text" id="__K__id" value="__ID__" placeholder="T-01"></div>'
   + '<div class="field"><label>Sex</label><div class="sexbtns"><button type="button" onclick="pickSex(this,\'M\')" class="on">Male</button><button type="button" onclick="pickSex(this,\'F\')">Female</button></div></div>'
@@ -153,16 +153,11 @@ function compute() {
   document.querySelectorAll('.rows .row').forEach(function(row) {
     var key = row.dataset.key;
     var verdictEl = document.getElementById(key + 'verdict');
-    var r = rowsData().find(function(x){ return x.testId === ((document.getElementById(key + 'id')||{value:''}).value); });
     var g = row.dataset.sex, age = parseFloat((document.getElementById(key+'age')||{value:''}).value),
         h = parseFloat((document.getElementById(key+'h')||{value:''}).value),
         w = parseFloat((document.getElementById(key+'w')||{value:''}).value),
         ours = parseFloat((document.getElementById(key+'ours')||{value:''}).value),
         comp = parseFloat((document.getElementById(key+'comp')||{value:''}).value);
-    if (!(g && age && h && w) && !comp) {
-      if (!comp) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
-      if (!(g && age && h && w)) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
-    }
     if (!(g && age && h && w)) { verdictEl.dataset.verdict = ''; verdictEl.innerHTML = ''; return; }
     var expected = (g === 'M')
       ? 2.447 - 0.09516 * age + 0.1074 * h + 0.3362 * w
@@ -195,11 +190,15 @@ function compute() {
       + ' L &bull; ' + pct.toFixed(1) + '% wt</span>';
   });
 }
+function csvCell(v) {
+  v = String(v == null ? '' : v);
+  return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
 function csv() {
   var rows = rowsData();
   var out = 'TestId,Sex,Age,Height_cm,Weight_kg,OurTBW_L,ExcelTBW_L,Verdict\n';
   rows.forEach(function(r) {
-    out += [r.testId, r.sex, r.age, r.height, r.weight, r.ours, r.comp, r.verdict].join(',') + '\n';
+    out += [r.testId, r.sex, r.age, r.height, r.weight, r.ours, r.comp, r.verdict].map(csvCell).join(',') + '\n';
   });
   return out;
 }
@@ -221,6 +220,9 @@ function printForm() {
   window.print();
 }
 document.addEventListener('input', function(){ compute(); saveState(); autoExtend(); });
+// Sex buttons fire click, not input — without this the verdict stays stale
+// after a sex change (compute only ran when the next field was typed in).
+document.addEventListener('click', function(){ compute(); saveState(); });
 addRow(document.getElementById('rows'), false);
 addRow(document.getElementById('rows'), false);
 loadState();
