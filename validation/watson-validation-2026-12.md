@@ -11,7 +11,7 @@
 
 ## Validation flow at a glance
 
-> Published Watson (1980) equations → independent reference calculations (published worked examples) → secondary manual verification (hand calculations) → Renal CQI comparator (after methodology inspection) → web calculator output on the validation form → PASS / FLAG / MISMATCH assessment → de-identified CSV results → review and sign-off.
+> Published Watson (1980) equations → independent reference calculations (published worked examples) → secondary manual verification (hand calculations) → Renal CQI comparator (after methodology inspection) → same values entered into our TBW calculator → PASS / FLAG / MISMATCH assessment → de-identified results sheet → review and sign-off.
 
 ## 1. Intended use
 
@@ -69,7 +69,7 @@ The validation runs on real cases pulled from the department's Renal CQI (Contin
 
 ## 6. Governance
 
-1. **IT review:** requested. The application performs all calculations client-side within the user's browser. No patient information is transmitted, logged, or interfaced to any external system: the tool does not connect to the EHR or to any institutional database. The validation form stores de-identified entries only, within the user's own device browser storage, until exported or cleared by the user. There is no backend, no account system, and no telemetry.
+1. **IT review:** requested. The application performs all calculations client-side within the user's browser. No patient information is transmitted, logged, or interfaced to any external system: the tool does not connect to the EHR or to any institutional database. There is no backend, no account system, and no telemetry. Case-by-case results are recorded on a de-identified results sheet kept by the validating nurse.
 2. **Dr. Chin input and approval:** requested. The open judgment question: how to label plausibility flags at population extremes (see the FLAG definition in the workflow), plus general endorsement of Watson anthropometrics for unit use.
 3. **CQI methodology inspection:** step 3 of the workflow above — performed before Renal CQI values are treated as comparators.
 4. **Deployment hold:** feature changes beyond the current calculator hold until the reviews above complete.
