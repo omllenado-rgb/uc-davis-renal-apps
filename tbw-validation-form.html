@@ -61,7 +61,7 @@
   <div class="phi noprint">PHI RULE: do not enter names, MRNs, dates of birth, or room numbers. Use a de-identified test number (e.g. T-01). Entries autosave to this device's browser storage until you press <b>Clear saved data</b> &mdash; export your CSV before clearing.</div>
 
   <div class="instr">
-    <b>How to score a case:</b> enter each case manually below &mdash; Sex, Age, Height, Weight, the TBW shown by <b>our calculator</b>, and the TBW calculated in your <b>Excel spreadsheet calculator</b> from the same record. The form computes expected Watson TBW, the difference versus the spreadsheet, and marks the row.
+    <b>How to score a case:</b> enter each case manually below &mdash; Sex, Age, Height, Weight, the TBW shown by <b>our calculator</b>, and the TBW recorded in the <b>Renal CQI record</b> for the same patient encounter. The form computes expected Watson TBW, the difference versus the CQI value, and marks the row.
     <b>PASS</b> = values agree within 0.05 L and TBW is inside the age-aware plausibility band (<b>M/F under 65: 50&ndash;65% / 45&ndash;60% of weight; 65 and over: 45&ndash;62% / 40&ndash;55%</b> &mdash; TBW share declines with age). <b>FLAG</b> = outside that band &mdash; document and route to Dr. Chin. <b>MISMATCH</b> = the two values disagree by more than 0.05 L &mdash; re-enter before the next case.
   </div>
 
@@ -98,7 +98,7 @@ var ROW_TPL = []
   + '<div class="field"><label>Height (cm, decimals ok)</label><input type="number" inputmode="decimal" step="0.1" id="__K__h" placeholder="183.9"></div>'
   + '<div class="field"><label>Weight (kg)</label><input type="number" inputmode="decimal" step="0.1" id="__K__w" placeholder="82.5"></div>'
   + '<div class="field"><label>Our calculator TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__ours" placeholder="44.99"></div>'
-  + '<div class="field"><label>Excel TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__comp" placeholder="spreadsheet value"></div>'
+  + '<div class="field"><label>CQI TBW (L)</label><input type="number" inputmode="decimal" step="0.01" id="__K__comp" placeholder="CQI record value"></div>'
   + '<div class="verdict" id="__K__verdict" data-verdict=""></div>'
   + '</div>';
 var K = 0;
@@ -196,7 +196,7 @@ function csvCell(v) {
 }
 function csv() {
   var rows = rowsData();
-  var out = 'TestId,Sex,Age,Height_cm,Weight_kg,OurTBW_L,ExcelTBW_L,Verdict\n';
+  var out = 'TestId,Sex,Age,Height_cm,Weight_kg,OurTBW_L,CQITBW_L,Verdict\n';
   rows.forEach(function(r) {
     out += [r.testId, r.sex, r.age, r.height, r.weight, r.ours, r.comp, r.verdict].map(csvCell).join(',') + '\n';
   });

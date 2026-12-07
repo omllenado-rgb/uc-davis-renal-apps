@@ -11,7 +11,7 @@
 
 ## Validation flow at a glance
 
-> Published Watson (1980) equations → independent reference calculations (published worked examples) → secondary manual verification (hand calculations) → Excel comparator (after formula inspection) → web calculator output on the validation form → PASS / FLAG / MISMATCH assessment → de-identified CSV results → review and sign-off.
+> Published Watson (1980) equations → independent reference calculations (published worked examples) → secondary manual verification (hand calculations) → Renal CQI comparator (after methodology inspection) → web calculator output on the validation form → PASS / FLAG / MISMATCH assessment → de-identified CSV results → review and sign-off.
 
 ## 1. Intended use
 
@@ -43,13 +43,13 @@ All three cases were verified by hand directly from the published Watson equatio
 
 ## 4. Real-patient validation workflow
 
-The validation runs on real cases pulled from unit records. A minimum of 20 to 30 representative cases will be evaluated, spanning both sexes and a range of ages, heights, and weights consistent with the unit's population.
+The validation runs on real cases pulled from the department's Renal CQI (Continuous Quality Improvement) records. A minimum of 20 to 30 representative cases will be evaluated, spanning both sexes and a range of ages, heights, and weights consistent with the unit's population.
 
-1. **Pull the tabulated data.** Cases come from unit records, where entries were already calculated by the pre-made Excel spreadsheet calculator in use.
+1. **Pull the tabulated data.** Cases come from the Renal CQI records, where each patient's tabulated entry already carries a TBW value calculated by the CQI program.
 2. **De-identify at capture.** Test numbers only (T-01, T-02, ...); no names, MRNs, or DOBs go on the form or into any export.
-3. **Inspect the Excel calculator's formula.** Before its values serve as comparators, the spreadsheet's formula cells will be inspected cell-by-cell to confirm the implementation matches the Watson equations above (same coefficients, correct sex split, correct units). Because spreadsheet calculations are not readily visible to most end users, direct formula inspection is necessary to verify computational equivalence.
-4. **Enter the cases on the TBW Validation Data Form.** The form (`tbw-validation-form.html`, linked from the apps landing page) takes manual entry one case at a time, following the record layout: Sex, Age, Height, Weight, then the two TBW values. For each case it computes the expected TBW with our calculator's Watson formula and compares it against the spreadsheet's value.
-5. **Secondary manual verification.** A representative subsample of cases (at least one in five, inclusive of both sexes) will be verified by hand directly from the published equations. The hand results must match both the Excel and web application outputs within rounding tolerance; any exception is raised for review before the sample counts toward validation.
+3. **Inspect the CQI's TBW methodology.** Before the CQI values serve as comparators, the CQI records' calculation method will be inspected to confirm which formula the CQI values were derived from — the goal is the same Watson implementation (same coefficients, correct sex split, correct units). If the CQI's method differs, the difference is documented in this pack before any comparison is scored. Because a quality program's calculation method is not always visible to end users, direct inspection of its source is what makes the CQI values an evidence-grade comparator.
+4. **Enter the cases on the TBW Validation Data Form.** The form (`tbw-validation-form.html`, linked from the apps landing page) takes manual entry one case at a time, following the record layout: Sex, Age, Height, Weight, then the two TBW values (ours, and the CQI record's value). For each case it computes the expected TBW with our calculator's Watson formula and compares it against the CQI value.
+5. **Secondary manual verification.** A representative subsample of cases (at least one in five, inclusive of both sexes) will be verified by hand directly from the published equations. The hand results must match both the CQI and web application outputs within rounding tolerance; any exception is raised for review before the sample counts toward validation.
 6. **Acceptance criteria.** A tolerance of ±0.05 L was selected to account for display rounding to two decimals while still requiring computational equivalence between implementations. PASS requires agreement within that tolerance; MISMATCH indicates a discrepancy larger than display rounding and triggers re-entry and investigation. A FLAG records a TBW outside the age-aware plausibility band — TBW as a share of body weight declines with age, so the bands are: men under 65 = 50 to 65 percent, men 65 and over = 45 to 62 percent, women under 65 = 45 to 60 percent, women 65 and over = 40 to 55 percent. A FLAG routes the case for clinical interpretation rather than treating it as an implementation fault; even legitimate outliers fall inside Watson's own error envelope, reported at SD 3.76 L.
 7. **Export and attach.** The form exports a de-identified CSV; results attach to this pack for review by Vincent, Dr. Chin, and IT.
 
@@ -71,7 +71,7 @@ The validation runs on real cases pulled from unit records. A minimum of 20 to 3
 
 1. **IT review:** requested. The application performs all calculations client-side within the user's browser. No patient information is transmitted, logged, or interfaced to any external system: the tool does not connect to the EHR or to any institutional database. The validation form stores de-identified entries only, within the user's own device browser storage, until exported or cleared by the user. There is no backend, no account system, and no telemetry.
 2. **Dr. Chin input and approval:** requested. The open judgment question: how to label plausibility flags at population extremes (see the FLAG definition in the workflow), plus general endorsement of Watson anthropometrics for unit use.
-3. **Excel formula inspection:** step 3 of the workflow above — performed before the spreadsheet values are treated as comparators.
+3. **CQI methodology inspection:** step 3 of the workflow above — performed before Renal CQI values are treated as comparators.
 4. **Deployment hold:** feature changes beyond the current calculator hold until the reviews above complete.
 
 ## 7. Sign-off
