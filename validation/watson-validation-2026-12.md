@@ -1,6 +1,6 @@
 # Watson Formula Validation Pack — TBW Calculator
 
-**Goal:** demonstrate that the unit's TBW calculator accurately implements the Watson (1980) equations and produces outputs consistent with independently verified calculations, supporting standardization of TBW estimation across the department.
+**Goal:** demonstrate that the unit's TBW calculator accurately implements the Watson (1980) equations and produces outputs consistent with independently verified calculations, supporting standardization of TBW estimation across the department. Once validation completes, the calculator is intended to **replace the unit's current spreadsheet-based TBW calculator** as the standard TBW method.
 
 **Prepared for:** Vincent Paracuelles, RN — validation review
 **For co-review/sign-off:** Dr. Chin (clinical input/approval), IT review (deployment governance)
@@ -15,7 +15,7 @@
 
 ## 1. Intended use
 
-This calculator is intended to provide a standardized estimate of total body water using the Watson anthropometric equations. The unit's current TBW calculator is a spreadsheet that lives on the charge nurse's computer, so access to it is limited to whoever is at that workstation; not every nurse can open it. This tool makes the same Watson calculation available to every nurse on the unit, on demand, from their own phone or any workstation. It serves as a clinical calculation aid and does not replace clinician judgment or direct measurement methods when clinically indicated.
+This calculator is intended to provide a standardized estimate of total body water using the Watson anthropometric equations. The unit's current TBW calculator is a spreadsheet that lives on the charge nurse's computer, so access to it is limited to whoever is at that workstation; not every nurse can open it. This tool makes the same Watson calculation available to every nurse on the unit, on demand, from their own phone or any workstation, and is intended to **replace the spreadsheet as the unit's standard TBW calculation method** once validation completes. It serves as a clinical calculation aid and does not replace clinician judgment or direct measurement methods when clinically indicated.
 
 ## 2. The equations we implement
 
